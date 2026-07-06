@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Love, Prince!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px 20px 80px 20px;
+        }
+
+        /* Canvas for confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Card Container */
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 35px 25px;
+            border-radius: 24px;
+            box-shadow: 0 12px 35px rgba(223, 75, 107, 0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            z-index: 2;
+            margin: auto;
+            display: none;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* --- PAGE 1: HOME --- */
+        .profile-photo {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ff4b72;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 20px rgba(255, 75, 114, 0.3);
+        }
+
+        h1 { color: #d81b60; font-size: 2.1rem; margin-bottom: 10px; }
+        .love-subtext { font-size: 1.1rem; color: #ff4b72; font-weight: 600; margin-bottom: 15px; }
+        p { color: #555; font-size: 1.05rem; line-height: 1.6; margin-bottom: 20px; }
+        
+        .audio-container { margin-bottom: 20px; }
+        audio { width: 100%; max-width: 250px; height: 35px; }
+
+        .btn {
+            background: linear-gradient(135deg, #ff4b72 0%, #ff7697 100%);
+            color: white; border: none; padding: 12px 30px;
+            font-size: 1rem; font-weight: bold; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(255, 75, 114, 0.4);
+            transition: transform 0.2s; width: 100%; max-width: 220px;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        /* --- PAGE 2: PRINCE GALLERY --- */
+        .gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .gallery-item {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        .gallery-item span {
+            display: block;
+            font-size: 0.85rem;
+            padding: 8px 4px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* --- PAGE 3: LOVE LETTER FROM SHIVU --- */
+        .love-letter {
+            text-align: left;
+            background: #fff5f7;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px dashed #ff4b72;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        .love-letter p {
+            font-size: 1rem;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        .signature {
+            text-align: right;
+            font-family: 'Georgia', serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #d81b60;
+            margin-top: 20px;
+            display: block;
+        }
+
+        /* --- NAVIGATION BAR --- */
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 100;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 33%;
+            transition: color 0.3s;
+        }
+        .nav-item .icon { font-size: 1.4rem; }
+        .nav-item.active {
+            color: #ff4b72;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .profile-photo { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ================= PAGE 1: HOME ================= -->
+    <div id="page-home" class="card active">
+        <!-- Main profile photo of Prince -->
+        <img src="prince4.jpeg" alt="Prince" class="profile-photo" onerror="this.src='https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400'">
+        <h1>Happy Birthday, Prince!</h1>
+        <div class="love-subtext">To My Whole World ❤️</div>
+        <p>Today is all about celebrating the most incredible person in my life. You make every ordinary day feel magical, and I'm so lucky to walk by your side.</p>
+        
+        <!-- Background Music Player -->
+        <div class="audio-container">
+            <audio id="birthday-track" controls loop>
+                <source src="song.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        <button class="btn" onclick="celebrate()">Our Celebration! 💖</button>
+    </div>
+
+    <!-- ================= PAGE 2: PRINCE'S GALLERY ================= -->
+    <div id="page-memories" class="card">
+        <h2>📸 Prince's Gallery</h2>
+        <p style="font-size: 0.9rem; color:#888; margin-bottom: 15px;">A collection of my favorite photos of you!</p>
+        
+        <div class="gallery">
+            <div class="gallery-item">
+                <img src="prince2.jpeg" alt="Prince 1" onerror="this.src='https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300'">
+                <span>Most Handsome 😍</span>
+            </div>
+            <div class="gallery-item">
+                <img src="prince1.jpeg" alt="Prince 2" onerror="this.src='https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300'">
+                <span>That Perfect Smile ✨</span>
+            </div>
+            <div class="gallery-item">
+                <img src="prince3.jpeg" alt="Prince 3" onerror="this.src='https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=300'">
+                <span>Looking Sharp 😎</span>
+            </div>
+            <div class="gallery-item">
+                <img src="prince5.jpeg" alt="Prince 4" onerror="this.src='https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=300'">
+                <span>My Whole Heart 💖</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PAGE 3: MESSAGE FROM SHIVU ================= -->
+    <div id="page-wishes" class="card">
+        <h2>💌 A Letter For You</h2>
+        <p style="font-size: 0.9rem; color:#888; margin-bottom:15px;">Open with love...</p>
+        
+        <div class="love-letter">
+            <p>My Dearest Prince,</p>
+            <p>Happy Birthday to the man who owns my heart! Thank you for being my peace, my ultimate happy place, and my best friend all wrapped into one.</p>
+            <p>On your special day, I want you to know how deeply you are loved. Even though the distance keeps us apart physically right now, it can never change how close you are to my heart.</p>
+            <p>I wish you boundless success, unmatched joy, and a lifetime of making amazing memories together with me.</p>
+            <p>No matter where life takes us, my heart belongs to you completely.</p>
+            <span class="signature">Yours forever,<br>Shivu ❤️</span>
+        </div>
+    </div>
+
+    <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+    <nav class="navbar">
+        <button class="nav-item active" onclick="switchPage('page-home', this)">
+            <span class="icon">❤️</span>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('page-memories', this)">
+            <span class="icon">📸</span>
+            <span>Prince Photos</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('page-wishes', this)">
+            <span class="icon">✉️</span>
+            <span>From Shivu</span>
+        </button>
+    </nav>
+
+    <script>
+        function switchPage(pageId, navElement) {
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            navElement.classList.add('active');
+            
+            celebrate();
+        }
+
+        /* --- CONFETTI ANIMATION ENGINE --- */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        const audio = document.getElementById('birthday-track');
+        let confetti = [];
+        const confettiCount = 140;
+        const colors = ['#ff4b72', '#ffcc00', '#ff7697', '#9b59b6', '#ffffff', '#e91e63'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class ConfettiParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 6 + 4;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 + 2;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function initConfetti() {
+            for (let i = 0; i < confettiCount; i++) {
+                confetti.push(new ConfettiParticle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confetti.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        function celebrate() {
+            confetti.forEach(p => {
+                p.y = Math.random() * canvas.height * 0.2;
+                p.speedY = Math.random() * 5 + 4;
+            });
+            if (audio.paused) {
+                audio.play().catch(e => console.log("Autoplay handled after user interaction"));
+            }
+        }
+
+        initConfetti();
+        animate();
+    </script>
+</body>
+</html>
